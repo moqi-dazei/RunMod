@@ -283,14 +283,15 @@ public class RunGui extends Screen {
                 if (!pageData.get(i).getIcon().isEmpty() && pageData.get(i).getIcon() != null) {
                     ItemStack icon = pageData.get(i).getIcon();
                     graphics.renderItem(icon, -8, -8);
-                }else if (!pageData.get(i).getName().isEmpty()){
-                    Component text = Component.nullToEmpty(pageData.get(i).getName());
-                    int textWidth = font.width(text);
-                    graphics.drawString(Minecraft.getInstance().font, text, - (textWidth/2), -4, 0xFFFFFF);
-                }else {
-                    //没有图标没有name则渲染翻译键的文本
+                }else if (pageData.get(i).getDisplayName() != null){
                     Component textName = pageData.get(i).getDisplayName();
                     String text = textName.getString();
+                    int textWidth = font.width(text);
+                    graphics.drawString(Minecraft.getInstance().font, text, - (textWidth/2), -4, 0xFFFFFF);
+                }else if (!pageData.get(i).getName().isEmpty()){
+                    //没有图标没有翻译键则渲染name的文本
+
+                    Component text = Component.nullToEmpty(pageData.get(i).getName());
                     int textWidth = font.width(text);
                     graphics.drawString(Minecraft.getInstance().font, text, - (textWidth/2), -4, 0xFFFFFF);
                 }

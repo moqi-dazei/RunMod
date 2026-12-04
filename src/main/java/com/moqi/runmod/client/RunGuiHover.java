@@ -6,7 +6,7 @@ import com.moqi.runmod.api.RunAPI;
 import com.moqi.runmod.api.RunContext;
 import com.moqi.runmod.api.RunRecord;
 import com.moqi.runmod.network.RunActionPayload;
-import com.moqi.runmod.test.DiamondSkill;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -405,9 +405,7 @@ public class RunGuiHover extends Screen {
             }
 
         }
-        if (applicableActions.isEmpty()) {
-            applicableActions.add(new DiamondSkill());
-        }
+
         List<List<IRunRadialEntry>> pages = loadPages(applicableActions);
         allCategoriesActions.clear();
         allCategoriesActions.addAll(pages);

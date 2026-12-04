@@ -1,10 +1,7 @@
 package com.moqi.runmod.api;
 
 import com.moqi.runmod.compat.jeicompat.JeiCompat;
-import com.moqi.runmod.test.DiamondSkill;
-import com.moqi.runmod.test.DiamondSkillTwo;
-import com.moqi.runmod.test.DiamondSkillTwoTh;
-import com.moqi.runmod.test.SkillStack;
+
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
