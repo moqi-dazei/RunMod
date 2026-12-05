@@ -26,7 +26,7 @@ import static com.moqi.runmod.client.RunClientEvent.RUN_KEY;
 
 public class RunGui extends Screen {
     public RunGui() {
-        super(Component.literal("runmod.screen.main"));
+        super(Component.translatable("runmod.screen.main"));
 
         Player player = Minecraft.getInstance().player;
 
@@ -557,7 +557,7 @@ public class RunGui extends Screen {
         int bigRunRouletteRadius = bigRunRoulette/2;
         //创建打开搜索列表的按钮
         //可以新建一个Button的子工具类来实现渲染我自己的贴图
-        this.toggleListButton = new RunButton(centerX - 25,centerY+bigRunRouletteRadius +8,64,64,Component.literal("runmod.button.select_mod"),runbtr -> {
+        this.toggleListButton = new RunButton(centerX - 25,centerY+bigRunRouletteRadius +8,64,64,Component.translatable("runmod.button.select_mod"),runbtr -> {
             this.isModListVisible = !this.isModListVisible;
             this.rebuildWidgets(); // 重建界面，列表会随之显示/隐藏
         },GUI_MOD_LIST,GUI_MOD_LIST_HLIGHT);
@@ -566,7 +566,7 @@ public class RunGui extends Screen {
         if (this.isModListVisible) {
             this.toggleListButton.setControl(1);
             // 创建搜索框
-            this.searchBox = new EditBox(this.font, this.width / 2 - 100, 20, 200, 20, Component.literal("runmod.search.hint"));
+            this.searchBox = new EditBox(this.font, this.width / 2 - 100, 20, 200, 20, Component.translatable("runmod.search.hint"));
             this.searchBox.setResponder(text -> {
                 // 当文本变化时，通知列表进行过滤
                 if (this.modList != null) {

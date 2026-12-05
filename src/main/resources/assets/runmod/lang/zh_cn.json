@@ -4,7 +4,7 @@
   "key.runmod.jei_bookmark": "JEI收藏",
   "key.runmod.jei_recipe": "JEI配方",
   "key.runmod.jei_uses": "JEI用途",
-  "runmod.navigationStack.layer":"第 %s 层",
+  "runmod.navigationStack.hover_layer":"第 %s 层",
   "runmod.screen.main": "Run轮盘",
   "runmod.button.select_mod": "选择模组",
   "runmod.search.hint": "搜索模组",

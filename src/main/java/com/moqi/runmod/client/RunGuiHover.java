@@ -57,7 +57,7 @@ public class RunGuiHover extends Screen {
     private static final ResourceLocation HIGHLIGHTGui_DARK = ResourceLocation.fromNamespaceAndPath("runmod","textures/gui/runroulette_dark_highlight.png");
 
     public RunGuiHover(ItemStack item,Screen parent){
-        super(Component.literal("runmod.screen.hover"));
+        super(Component.translatable("runmod.screen.hover"));
         //保存被传入的界面对象
         Screen parentScreen = parent;
         ItemStack hoveredItem = (item == null) ? ItemStack.EMPTY : item;

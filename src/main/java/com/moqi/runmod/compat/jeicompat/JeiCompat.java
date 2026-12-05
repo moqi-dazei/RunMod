@@ -30,7 +30,7 @@ public class JeiCompat {
     private static class BookmarkEntry implements IRunRadialEntry{
         @Override
         public String getName() {
-                    return "JEI收藏";
+                    return Component.translatable("key.runmod.jei_bookmark").getString();
                 }
 
                 @Override
@@ -78,7 +78,7 @@ public class JeiCompat {
             private static class RecipeEntry implements IRunRadialEntry{
                 @Override
                 public String getName() {
-                    return "JEI配方";
+                    return Component.translatable("key.runmod.jei_recipe").getString();
                 }
 
                 @Override
@@ -121,7 +121,7 @@ public class JeiCompat {
             private static class UsesEntry implements IRunRadialEntry{
                 @Override
                 public String getName() {
-                    return "JEI用途";
+                    return Component.translatable("key.runmod.jei_uses").getString();
                 }
 
                 @Override
