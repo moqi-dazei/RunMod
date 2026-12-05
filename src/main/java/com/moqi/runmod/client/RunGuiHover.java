@@ -57,7 +57,7 @@ public class RunGuiHover extends Screen {
     private static final ResourceLocation HIGHLIGHTGui_DARK = ResourceLocation.fromNamespaceAndPath("runmod","textures/gui/runroulette_dark_highlight.png");
 
     public RunGuiHover(ItemStack item,Screen parent){
-        super(Component.literal("悬停轮盘"));
+        super(Component.literal("runmod.screen.hover"));
         //保存被传入的界面对象
         Screen parentScreen = parent;
         ItemStack hoveredItem = (item == null) ? ItemStack.EMPTY : item;
@@ -136,12 +136,13 @@ public class RunGuiHover extends Screen {
             graphics.drawString(Minecraft.getInstance().font, text,x, datumPointY - 4, 0xFFFFFF);
         }
         if (!navigationStack.isEmpty()){
-            String text = "第" + navigationStack.size() + "层" ;
+            Component textComponent = Component.translatable("runmod.navigationStack.hover_layer",navigationStack.size());
+            String text = textComponent.getString();
             for (int i = 0 ; i < text.length();i++){
             String character = String.valueOf(text.charAt(i));
             int textWidth = font.width(character);
             int textX = datumPointX - (textWidth / 2);
-            int textY = ((datumPointY + 2)- ((text.length() * 11) / 2))+(i * 9);
+            int textY = ((datumPointY +5)- ((text.length() * 11) / 2))+(i * 9);
 
 
             graphics.drawString(Minecraft.getInstance().font, character,textX - radius - 2, textY, 0xFFFFFF);
@@ -191,12 +192,13 @@ public class RunGuiHover extends Screen {
                 if (!pageData.get(i).getIcon().isEmpty() && pageData.get(i).getIcon() != null) {
                     ItemStack icon = pageData.get(i).getIcon();
                     graphics.renderItem(icon, -8, -8);
-                }else if (!pageData.get(i).getName().isEmpty()){
-                    Component text = Component.nullToEmpty(pageData.get(i).getName());
+                }else if (pageData.get(i).getDisplayName() != null){
+                    Component text = pageData.get(i).getDisplayName();
                     int textWidth = font.width(text);
                     graphics.drawString(Minecraft.getInstance().font, text, - (textWidth/2), -4, 0xFFFFFF);
-                }else {
-                    Component text = pageData.get(i).getDisplayName();
+
+                }else if (!pageData.get(i).getName().isEmpty()){
+                    Component text = Component.nullToEmpty(pageData.get(i).getName());
                     int textWidth = font.width(text);
                     graphics.drawString(Minecraft.getInstance().font, text, - (textWidth/2), -4, 0xFFFFFF);
                 }

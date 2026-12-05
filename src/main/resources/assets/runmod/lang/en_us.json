@@ -9,5 +9,15 @@
   "runmod.configuration.items": "Item List",
   "runmod.configuration.logDirtBlock": "Log Dirt Block",
   "runmod.configuration.magicNumberIntroduction": "Magic Number Text",
-  "runmod.configuration.magicNumber": "Magic Number"
+  "runmod.configuration.magicNumber": "Magic Number",
+  "runmod.mod_name.runmod": "Run",
+  "runmod.navigationStack.layer": "Layer %s",
+  "key.runmod.jei_bookmark": "JEI Bookmark",
+  "key.runmod.jei_recipe": "JEI Recipe",
+  "key.runmod.jei_uses": "JEI Uses",
+  "runmod.navigationStack.hover_layer":"Layer %s",
+  "runmod.screen.main": "Run Wheel",
+  "runmod.button.select_mod": "Select Mod",
+  "runmod.search.hint": "Search mods",
+  "runmod.screen.hover": "Hover Wheel"
 }

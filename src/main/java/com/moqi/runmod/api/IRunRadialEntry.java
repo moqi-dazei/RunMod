@@ -26,7 +26,7 @@ public interface IRunRadialEntry {
     // 点击后执行什么逻辑,逻辑对象必须是RunContext对象能够承载的属性
     void execute(RunContext context);
     //如果这是个文件夹，返回里面的子功能,默认实现空文件夹
-    //建议使用变量储存集合对象，不要在方法内部处理文件夹的内部对象
+    //建议使用变量储存集合对象,在构造方法调用装入内容的方法，不要在getChildren()方法内部处理文件夹的内部对象
     default List<IRunRadialEntry> getChildren(){
         return Collections.emptyList();
     }
