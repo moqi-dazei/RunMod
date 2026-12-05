@@ -1,25 +1,201 @@
+# RunMod
 
-Installation information
-=======
+RunMod 是一个把其他模组的按键功能装入轮盘的模组，用来减少玩家游戏中的按键占用和按键冲突。
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+目前内置了对 JEI 的适配：JEI 收藏、JEI 配方查询、JEI 用途查询。
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+作者后续只会进行游戏版本、兼容性和 Bug 相关维护，不会对模组本身做大幅修改。
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+GitHub 项目地址：即将上线。
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+---
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+# RunMod API
+
+## IRunRadialEntry
+
+`IRunRadialEntry` 是 RunMod 轮盘功能的统一接口。任何想出现在轮盘里的功能，都需要实现这个接口，然后注册到 `RunAPI`。
+
+```java
+public interface IRunRadialEntry {
+    String getName();
+    Component getDisplayName();
+    ResourceLocation getId();
+    void execute(RunContext context);
+
+    default List<IRunRadialEntry> getChildren() { return Collections.emptyList(); }
+    default boolean isApplicable(ItemStack stack) { return true; }
+    default boolean canUse(RunContext context) { return true; }
+    default ItemStack getIcon() { return ItemStack.EMPTY; }
+    default boolean getPlayerIsUnlocked(RunContext context) {
+        return context.player == null || RunAPI.hasLearned(context.player, this.getId());
+    }
+    default boolean isClientOnly() { return true; }
+}
+```
+
+### 方法说明
+
+| 方法 | 作用 | 默认值 |
+| :--- | :--- | :--- |
+| `getName()` | 功能的名字，用于日志、聊天提示和没有翻译键时的兜底显示 | 必须实现 |
+| `getDisplayName()` | 功能的翻译键，轮盘优先显示它对应的文本 | 必须实现 |
+| `getId()` | 功能的注册名，同时决定它在哪个模组分组下显示 | 必须实现 |
+| `execute(RunContext context)` | 点击功能后执行的逻辑 | 必须实现 |
+| `getChildren()` | 如果这是文件夹，返回里面的子功能 | 空集合 |
+| `isApplicable(ItemStack stack)` | 当前物品能不能使用这个功能 | `true` |
+| `canUse(RunContext context)` | 玩家当前状态能不能使用这个功能 | `true` |
+| `getIcon()` | 功能的图标 | `ItemStack.EMPTY` |
+| `getPlayerIsUnlocked(RunContext context)` | 玩家是否解锁/学习了这个功能 | 查 `RunAPI.hasLearned` |
+| `isClientOnly()` | 功能是否只在客户端执行 | `true` |
+
+### 注册
+
+```java
+// 注册到全局轮盘（无界面时按 R 打开）
+RunAPI.register(new MySkill());
+
+// 注册到悬停轮盘（打开容器界面时按 R 打开）
+RunAPI.registerHover(new MySkill());
+
+// 同时注册到两个轮盘
+RunAPI.register(new MySkill());
+RunAPI.registerHover(new MySkill());
+```
+
+### 实现示例
+
+```java
+public class MySkill implements IRunRadialEntry {
+    @Override
+    public String getName() {
+        return Component.translatable("key.mymod.my_skill").getString();
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("key.mymod.my_skill");
+    }
+
+    @Override
+    public ResourceLocation getId() {
+        return ResourceLocation.fromNamespaceAndPath("mymod", "my_skill");
+    }
+
+    @Override
+    public ItemStack getIcon() {
+        return new ItemStack(Items.DIAMOND);
+    }
+
+    @Override
+    public boolean isApplicable(ItemStack stack) {
+        return stack.is(Items.DIAMOND_SWORD);
+    }
+
+    @Override
+    public boolean canUse(RunContext context) {
+        return context.player != null && context.player.experienceLevel >= 10;
+    }
+
+    @Override
+    public void execute(RunContext context) {
+        context.player.sendSystemMessage(Component.literal("My skill executed"));
+    }
+}
+```
+
+### 文件夹示例
+
+```java
+public class MyFolder implements IRunRadialEntry {
+    private final List<IRunRadialEntry> children = new ArrayList<>();
+
+    public MyFolder() {
+        children.add(new MySkill());
+        children.add(new MySkill());
+    }
+
+    @Override
+    public String getName() {
+        return Component.translatable("key.mymod.my_folder").getString();
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("key.mymod.my_folder");
+    }
+
+    @Override
+    public ResourceLocation getId() {
+        return ResourceLocation.fromNamespaceAndPath("mymod", "my_folder");
+    }
+
+    @Override
+    public ItemStack getIcon() {
+        return new ItemStack(Items.BOOK);
+    }
+
+    @Override
+    public List<IRunRadialEntry> getChildren() {
+        return Collections.unmodifiableList(children);
+    }
+
+    @Override
+    public void execute(RunContext context) {
+        // 文件夹本身不执行逻辑
+    }
+}
+```
+
+建议在构造器里构建 `children`，不要在 `getChildren()` 里每次 `new ArrayList`，因为轮盘会多次调用 `getChildren()`。
+
+### 语言文件
+
+`assets/<你的modid>/lang/zh_cn.json`：
+
+```json
+{
+  "key.mymod.my_skill": "我的技能",
+  "key.mymod.my_folder": "我的文件夹",
+  "runmod.mod_name.mymod": "我的模组"
+}
+```
+
+`runmod.mod_name.<modid>` 用于轮盘顶部的模组名称显示。`<modid>` 是 `getId()` 里 `ResourceLocation` 的命名空间。
+
+### 全局轮盘与悬停轮盘
+
+- **全局轮盘**：没有打开任何界面时按 R 打开。用 `RunAPI.register(...)` 注册。
+- **悬停轮盘**：打开容器界面时按 R 打开，读取鼠标悬停槽位的物品。用 `RunAPI.registerHover(...)` 注册。
+
+`isApplicable(ItemStack)` 在两种轮盘里都会用来过滤“这个物品能不能用这个功能”。全局轮盘拿的是主手/副手物品，悬停轮盘拿的是鼠标悬停槽位的物品。
+
+### 客户端与服务端
+
+`isClientOnly()` 默认返回 `true`，表示 `execute` 只在客户端执行，适合 JEI 查询、打开 GUI 这类操作。
+
+如果功能需要修改世界、给物品、造成伤害等，覆写：
+
+```java
+@Override
+public boolean isClientOnly() {
+    return false;
+}
+```
+
+此时客户端会发送 `RunActionPayload` 给服务端，服务端重新校验物品和 `canUse` 后执行 `execute`。
+
+### 注意事项
+
+1. `getDisplayName()` 不要返回 `null`，否则轮盘会回退到 `getName()` 的文本。
+2. `getName()` 建议也返回翻译后的字符串，避免聊天/日志里出现硬编码中文。
+3. `getId()` 的 namespace 决定功能显示在哪个模组分组下。
+4. `getChildren()` 返回不可变列表，避免外部修改文件夹内部状态。
+5. `getPlayerIsUnlocked()` 默认要求玩家学习过该功能；不想限制就返回 `true`。
+6. `canUse()` 是玩家状态判断，`isApplicable()` 是物品判断，两者分开写，不要混在一起。
+
+---
+
+## 许可协议
+
+本项目使用 MIT License，详见 [LICENSE](LICENSE)。
