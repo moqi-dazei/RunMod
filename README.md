@@ -199,3 +199,201 @@ public boolean isClientOnly() {
 ## 许可协议
 
 本项目使用 MIT License，详见 [LICENSE](LICENSE)。
+
+---
+
+# RunMod (English)
+
+RunMod puts keybind functions from other mods into a radial menu, reducing keybind usage and conflicts.
+
+Currently, JEI is the only built-in integration: JEI bookmarking, recipe lookup, and uses lookup.
+
+Future updates will focus on game version support, compatibility, and bug fixes. No large-scale redesigns are planned.
+
+GitHub repository: coming soon.
+
+## IRunRadialEntry
+
+`IRunRadialEntry` is the unified interface for RunMod radial entries. Any feature that should appear in the wheel must implement this interface and register itself with `RunAPI`.
+
+```java
+public interface IRunRadialEntry {
+    String getName();
+    Component getDisplayName();
+    ResourceLocation getId();
+    void execute(RunContext context);
+
+    default List<IRunRadialEntry> getChildren() { return Collections.emptyList(); }
+    default boolean isApplicable(ItemStack stack) { return true; }
+    default boolean canUse(RunContext context) { return true; }
+    default ItemStack getIcon() { return ItemStack.EMPTY; }
+    default boolean getPlayerIsUnlocked(RunContext context) {
+        return context.player == null || RunAPI.hasLearned(context.player, this.getId());
+    }
+    default boolean isClientOnly() { return true; }
+}
+```
+
+### Methods
+
+| Method | Purpose | Default |
+| :--- | :--- | :--- |
+| `getName()` | Display name used in logs, chat messages, and as a fallback | Required |
+| `getDisplayName()` | Translation key; the wheel prefers this text | Required |
+| `getId()` | Registry name and the mod group the entry belongs to | Required |
+| `execute(RunContext context)` | Logic executed when the entry is clicked | Required |
+| `getChildren()` | Child entries when this entry is a folder | Empty list |
+| `isApplicable(ItemStack stack)` | Whether the item can use this feature | `true` |
+| `canUse(RunContext context)` | Whether the player can use this feature now | `true` |
+| `getIcon()` | Icon shown in the wheel | `ItemStack.EMPTY` |
+| `getPlayerIsUnlocked(RunContext context)` | Whether the player has unlocked this feature | `RunAPI.hasLearned` |
+| `isClientOnly()` | Whether the feature runs only on the client | `true` |
+
+### Registration
+
+```java
+// Global wheel (press R with no screen open)
+RunAPI.register(new MySkill());
+
+// Hover wheel (press R while a container screen is open)
+RunAPI.registerHover(new MySkill());
+
+// Register to both wheels
+RunAPI.register(new MySkill());
+RunAPI.registerHover(new MySkill());
+```
+
+### Example
+
+```java
+public class MySkill implements IRunRadialEntry {
+    @Override
+    public String getName() {
+        return Component.translatable("key.mymod.my_skill").getString();
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("key.mymod.my_skill");
+    }
+
+    @Override
+    public ResourceLocation getId() {
+        return ResourceLocation.fromNamespaceAndPath("mymod", "my_skill");
+    }
+
+    @Override
+    public ItemStack getIcon() {
+        return new ItemStack(Items.DIAMOND);
+    }
+
+    @Override
+    public boolean isApplicable(ItemStack stack) {
+        return stack.is(Items.DIAMOND_SWORD);
+    }
+
+    @Override
+    public boolean canUse(RunContext context) {
+        return context.player != null && context.player.experienceLevel >= 10;
+    }
+
+    @Override
+    public void execute(RunContext context) {
+        context.player.sendSystemMessage(Component.literal("My skill executed"));
+    }
+}
+```
+
+### Folder example
+
+```java
+public class MyFolder implements IRunRadialEntry {
+    private final List<IRunRadialEntry> children = new ArrayList<>();
+
+    public MyFolder() {
+        children.add(new MySkill());
+        children.add(new MySkill());
+    }
+
+    @Override
+    public String getName() {
+        return Component.translatable("key.mymod.my_folder").getString();
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("key.mymod.my_folder");
+    }
+
+    @Override
+    public ResourceLocation getId() {
+        return ResourceLocation.fromNamespaceAndPath("mymod", "my_folder");
+    }
+
+    @Override
+    public ItemStack getIcon() {
+        return new ItemStack(Items.BOOK);
+    }
+
+    @Override
+    public List<IRunRadialEntry> getChildren() {
+        return Collections.unmodifiableList(children);
+    }
+
+    @Override
+    public void execute(RunContext context) {
+        // Folders do not execute logic themselves.
+    }
+}
+```
+
+Build `children` in the constructor instead of creating a new list inside `getChildren()`, because the wheel calls `getChildren()` multiple times.
+
+### Language files
+
+`assets/<your_modid>/lang/en_us.json`:
+
+```json
+{
+  "key.mymod.my_skill": "My Skill",
+  "key.mymod.my_folder": "My Folder",
+  "runmod.mod_name.mymod": "My Mod"
+}
+```
+
+`runmod.mod_name.<modid>` controls the mod name shown above the wheel. `<modid>` is the namespace of the `ResourceLocation` returned by `getId()`.
+
+### Global wheel and hover wheel
+
+- **Global wheel**: opened by pressing R with no screen open. Register with `RunAPI.register(...)`.
+- **Hover wheel**: opened by pressing R while a container screen is open; it reads the item in the slot under the mouse. Register with `RunAPI.registerHover(...)`.
+
+`isApplicable(ItemStack)` filters whether the current item can use the feature. The global wheel uses the main-hand or off-hand item; the hover wheel uses the item in the hovered slot.
+
+### Client and server
+
+`isClientOnly()` defaults to `true`, so `execute` runs only on the client. This is suitable for JEI lookups, opening GUIs, and other client-side actions.
+
+If a feature needs to modify the world, give items, or deal damage, override it:
+
+```java
+@Override
+public boolean isClientOnly() {
+    return false;
+}
+```
+
+The client then sends a `RunActionPayload` to the server. The server re-checks the item and `canUse` before executing `execute`.
+
+### Notes
+
+1. Do not return `null` from `getDisplayName()`, or the wheel falls back to `getName()`.
+2. Make `getName()` return translated text as well, to avoid hardcoded text in logs and chat.
+3. The namespace of `getId()` determines which mod group the entry appears under.
+4. Return an immutable list from `getChildren()` so callers cannot modify the folder's internal state.
+5. `getPlayerIsUnlocked()` defaults to requiring the player to have learned the feature. Return `true` to remove that requirement.
+6. `canUse()` checks player state; `isApplicable()` checks items. Keep them separate.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
