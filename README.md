@@ -8,7 +8,7 @@ RunMod 是一个把其他模组的按键功能装入轮盘的模组，用来减�
 
 作者后续只会进行游戏版本、兼容性和 Bug 相关维护，不会对模组本身做大幅修改。
 
-GitHub 项目地址：即将上线。
+
 
 ## 开发依赖
 
@@ -233,7 +233,7 @@ Currently, JEI is the only built-in integration: JEI bookmarking, recipe lookup,
 
 Future updates will focus on game version support, compatibility, and bug fixes. No large-scale redesigns are planned.
 
-GitHub repository: coming soon.
+
 
 ## IRunRadialEntry
 
