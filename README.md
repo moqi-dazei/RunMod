@@ -8,11 +8,9 @@ RunMod 是一个把其他模组的按键功能装入轮盘的模组，用来减�
 
 作者后续只会进行游戏版本、兼容性和 Bug 相关维护，不会对模组本身做大幅修改。
 
-
-
 ## 开发依赖
 
-如果你正在开发与 RunMod 联动的模组，可以在你的 `build.gradle` 中添加以下内容，只拉取 RunMod 在开发期使用的部分：
+如果你正在开发与 RunMod 联动的模组，可以在你的 `build.gradle` 中添加以下内容：
 
 ```gradle
 repositories {
@@ -27,7 +25,9 @@ dependencies {
 }
 ```
 
-- `compileOnly`：编译期使用 RunMod 的 API，不会打包进你的模组。
+目前 RunMod 还没有拆分为独立的 API 模块，上面的坐标拉取的是完整的 RunMod jar。开发时请只使用 `com.moqi.runmod.api` 包下的公开接口，不要引用 `client`、`compat`、`network` 等内部包，以免后续版本更新导致不兼容。
+
+- `compileOnly`：编译期使用 RunMod，不会打包进你的模组。
 - `localRuntime`：开发环境运行时加载 RunMod，方便测试；发布时不会带上。
 - 玩家实际游玩时仍需自行安装 RunMod。
 
@@ -233,7 +233,7 @@ Currently, JEI is the only built-in integration: JEI bookmarking, recipe lookup,
 
 Future updates will focus on game version support, compatibility, and bug fixes. No large-scale redesigns are planned.
 
-
+GitHub repository: coming soon.
 
 ## IRunRadialEntry
 
