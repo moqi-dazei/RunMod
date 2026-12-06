@@ -1,5 +1,7 @@
 # RunMod
 
+**An English version of this document is available in the second half.**
+
 RunMod 是一个把其他模组的按键功能装入轮盘的模组，用来减少玩家游戏中的按键占用和按键冲突。
 
 目前内置了对 JEI 的适配：JEI 收藏、JEI 配方查询、JEI 用途查询。
@@ -7,6 +9,27 @@ RunMod 是一个把其他模组的按键功能装入轮盘的模组，用来减�
 作者后续只会进行游戏版本、兼容性和 Bug 相关维护，不会对模组本身做大幅修改。
 
 GitHub 项目地址：即将上线。
+
+## 开发依赖
+
+如果你正在开发与 RunMod 联动的模组，可以在你的 `build.gradle` 中添加以下内容，只拉取 RunMod 在开发期使用的部分：
+
+```gradle
+repositories {
+    mavenCentral()
+    maven { url 'https://jitpack.io' }
+    maven { url 'https://maven.neoforged.net/releases' }
+}
+
+dependencies {
+    compileOnly 'com.github.moqi-dazei:RunMod:v1.0.0'
+    localRuntime 'com.github.moqi-dazei:RunMod:v1.0.0'
+}
+```
+
+- `compileOnly`：编译期使用 RunMod 的 API，不会打包进你的模组。
+- `localRuntime`：开发环境运行时加载 RunMod，方便测试；发布时不会带上。
+- 玩家实际游玩时仍需自行安装 RunMod。
 
 ---
 
